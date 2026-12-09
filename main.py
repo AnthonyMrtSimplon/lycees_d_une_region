@@ -153,3 +153,26 @@ plt.title("Taux de mention selon l'IPS, par secteur")
 plt.legend()
 plt.savefig("figures/creation.png")
 plt.show()
+
+# merge["tranche d'IPS"] =
+# if merge["ips_voie_gt"] > 140:
+#     "plus de 140"
+# elif merge["ips_voie_gt"] > 125:
+#     "125 à 140"
+# elif merge["ips_voie_gt"] > 110:
+#     "110 à 125"
+# else:
+#     "moins de 110"
+
+## float("inf") etant l'infini // bins defini les tranches
+merge["tranche d'IPS"] = pd.cut(
+    merge["ips_voie_gt"],
+    bins=[0, 110, 125, 140, float("inf")],
+    labels=["moins de 110", "110 à 125", "125 à 140", "plus de 140"],
+)
+
+tranches_IPS = merge["tranche d'IPS"]
+
+plt.bar(tranches_IPS, merge["ips_voie_gt"])
+plt.savefig("figures/IPS par tranche.png")
+plt.close()
