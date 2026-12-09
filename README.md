@@ -18,3 +18,8 @@ uv pip install -r requirements.txt
 
 ## Lancer
 uv run python main.py
+
+## Resultats
+On a bien 0 ligne uai en double dans la table lycee filtrée sur la rentrée 2024-2025 et PDL
+On a bien 0 ligne uai en double dans la table resultat filtrée sur l'année 2025
+On peut passer au merge sur uai
