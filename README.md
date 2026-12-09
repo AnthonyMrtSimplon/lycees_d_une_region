@@ -1,5 +1,6 @@
 # Projet brief_6_bis
-On choisit une région et on regarde si les lycées privés font mieux que les lycées publics.
+On choisit une région (Pays de la loire) et on regarde si les lycées privés font mieux que les lycées publics.
+Mieux en terme de resultats des lycées en prenant en compte les ips
 
 ## Mes données
 Deux fichiers : fr-en-indicateurs-de-resultat-des-lycees-gt_v2.csv et fr-en-ips-lycees-ap2023.csv
