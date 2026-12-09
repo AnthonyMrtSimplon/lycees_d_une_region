@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import pandas as pd
 
 resultats = pd.read_csv(
@@ -15,6 +16,22 @@ ips_lycees_2025_pdl = ips_lycees_2025[
 resultats_2025_pdl = resultats_2025[
     resultats_2025["libelle_region"] == "PAYS DE LA LOIRE"
 ]
+
+infos_lycees_manquants = resultats_2025_pdl[
+    [
+        "uai",
+        "libelle_uai",
+        "secteur",
+        "code_commune",
+        "libelle_commune",
+        "code_departement",
+        "libelle_departement",
+        "libelle_academie",
+        "code_region",
+        "libelle_region",
+    ]
+]
+
 # print(ips_lycees_2025_pdl)
 # print(resultats_2025_pdl)
 
@@ -56,8 +73,14 @@ uai_in_lycee_notin_resultats = ips_lycees_2025_pdl_reduit[
 ]
 
 val_manquante = uai_in_resultats_notin_lycees["uai"].to_string(index=False)
-infos_val_manquante = resultats_2025_pdl[resultats_2025_pdl["uai"] == val_manquante]
-print(infos_val_manquante)
+infos_val_manquante = (
+    infos_lycees_manquants[infos_lycees_manquants["uai"] == val_manquante]
+    .iloc[0]
+    .to_dict()
+)
+print(
+    f"Ce lycee ne se trouve pas dans le fichier d'ips. Voici ces infos : {infos_val_manquante}"
+)
 
 merge = pd.merge(resultats_2025_reduit, ips_lycees_2025_pdl_reduit, on="uai")
 # val_manquante_merge_secteur = merge["secteur"].isna().sum()
@@ -80,3 +103,53 @@ def valeur_manquante(table):
 print(
     f"Voici le nombre de valeurs manquantes par colonne de la table merge : {valeur_manquante(merge)}"
 )
+
+nb_lycees_par_secteur = merge.groupby("secteur").size()
+tx_mention_moy = merge.groupby("secteur")["taux_men_total"].mean().round(1)
+ips_moyen = merge.groupby("secteur")["ips_voie_gt"].mean().round(1)
+val_ajoutée_moy = merge.groupby("secteur")["va_men_total"].mean().round(1)
+nb_lycees_par_secteur.name = "nb_lycee"
+tx_mention_moy.name = "tx mention moy"
+ips_moyen.name = "ips moy"
+val_ajoutée_moy.name = "valeur ajoutée moyenne"
+
+tableau = (
+    nb_lycees_par_secteur.to_frame()
+    .join(tx_mention_moy)
+    .join(ips_moyen)
+    .join(val_ajoutée_moy)
+)
+print(f"Ci joint, des indicateurs des lycees par secteur : \n {tableau}")
+
+corr_ips_tx_ment = (100 * (merge["ips_voie_gt"].corr(merge["taux_men_total"]))).round(1)
+print(f"L'IPS et le taux de mention au bac à une correlation de : {corr_ips_tx_ment} %")
+
+
+public = merge[merge["secteur"] == "public"]
+prive = merge[merge["secteur"] == "privé sous contrat"]
+
+
+plt.scatter(
+    public["taux_men_total"],
+    public["ips_voie_gt"],
+    c="#7613b8ff",
+    alpha=0.7,
+    edgecolors="white",
+    label="Lycées public",
+)
+
+plt.scatter(
+    prive["taux_men_total"],
+    prive["ips_voie_gt"],
+    c="#4badee",
+    alpha=0.7,
+    edgecolors="white",
+    label="Lycées prive",
+)
+
+plt.xlabel("Taux de mention moyen")
+plt.ylabel("IPS moyen")
+plt.title("Taux de mention selon l'IPS, par secteur")
+plt.legend()
+plt.savefig("figures/creation.png")
+plt.show()
