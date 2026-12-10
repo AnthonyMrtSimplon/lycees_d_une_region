@@ -125,6 +125,15 @@ corr_ips_tx_ment = (100 * (merge["ips_voie_gt"].corr(merge["taux_men_total"]))).
 print(f"L'IPS et le taux de mention au bac à une correlation de : {corr_ips_tx_ment} %")
 
 
+# # 1. Nuage de points : une couleur par secteur //// correction Selim
+# # Une couleur par secteur, la même dans les deux graphes
+# couleurs = {"public": "tab:blue", "privé sous contrat": "tab:orange"}
+
+# for secteur in ["public", "privé sous contrat"]:
+#     groupe = lycees[lycees["secteur"] == secteur]
+#     plt.scatter(groupe["ips_voie_gt"], groupe["taux_men_total"], label=secteur, color=couleurs[secteur])
+
+
 public = merge[merge["secteur"] == "public"]
 prive = merge[merge["secteur"] == "privé sous contrat"]
 
@@ -154,25 +163,30 @@ plt.legend()
 plt.savefig("figures/creation.png")
 plt.show()
 
-# merge["tranche d'IPS"] =
-# if merge["ips_voie_gt"] > 140:
-#     "plus de 140"
-# elif merge["ips_voie_gt"] > 125:
-#     "125 à 140"
-# elif merge["ips_voie_gt"] > 110:
-#     "110 à 125"
-# else:
-#     "moins de 110"
 
-## float("inf") etant l'infini // bins defini les tranches
+# # 2. Taux de mentions moyen par tranche d'IPS et par secteur // correction Selim
+# bornes = [0, 110, 125, 140, 200]
+# noms = ["moins de 110", "110 à 125", "125 à 140", "plus de 140"]
+# lycees["tranche"] = pd.cut(lycees["ips_voie_gt"], bins=bornes, labels=noms)
+
+## float("inf") etant l'infini // bins defini les tranches // tranche dans une colonne
 merge["tranche d'IPS"] = pd.cut(
     merge["ips_voie_gt"],
     bins=[0, 110, 125, 140, float("inf")],
     labels=["moins de 110", "110 à 125", "125 à 140", "plus de 140"],
 )
-
-tranches_IPS = merge["tranche d'IPS"]
-
-plt.bar(tranches_IPS, merge["ips_voie_gt"])
-plt.savefig("figures/IPS par tranche.png")
-plt.close()
+# Le observed = flase nous permet d'afficher un colonne même si la valeur est egale à 0.
+moy_secteur = (
+    merge.groupby(["tranche d'IPS", "secteur"], observed=False)["ips_voie_gt"]
+    .mean()
+    .unstack()
+)
+print(moy_secteur)
+couleurs = {"public": "tab:blue", "privé sous contrat": "tab:orange"}
+# couleurs = ["#7613b8", "#4badee"]
+moy_secteur.plot(kind="bar", color=[couleurs[i] for i in moy_secteur.columns])
+plt.ylabel("Moyenne d'IPS")
+plt.xticks(rotation=0)
+plt.title("Taux de mentions moyen par tranche d'IPS")
+plt.savefig("figures/tranches-ips.png")
+plt.show()
