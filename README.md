@@ -21,6 +21,48 @@ uv pip install -r requirements.txt
 uv run python main.py
 
 ## Resultats
-On a bien 0 ligne uai en double dans la table lycee filtrée sur la rentrée 2024-2025 et PDL
-On a bien 0 ligne uai en double dans la table resultat filtrée sur l'année 2025
-On peut passer au merge sur uai
+### Contrôles de qualité des données
+
+- **Table lycées** (filtrée sur la rentrée 2024-2025 et la région Pays de la Loire) : 0 UAI en double.
+- **Table résultats** (filtrée sur l'année 2025) : 0 UAI en double.
+- On peut faire la jointure (`merge`) sur la colonne `uai`.
+
+### Lycée absent du fichier IPS
+
+| Champ | Valeur |
+|---|---|
+| UAI | 0720896H |
+| Établissement | Lycée Prytanée National Militaire |
+| Secteur | Public |
+| Commune | La Flèche (72154) |
+| Département | Sarthe (72) |
+| Académie | Nantes |
+| Région | Pays de la Loire (52) |
+
+### Valeurs manquantes après la jointure
+
+| Colonne | Valeurs manquantes |
+|---|---:|
+| uai | 0 |
+| secteur | 0 |
+| taux_men_total | 0 |
+| va_men_total | 3 |
+| ips_voie_gt | 0 |
+
+### Indicateurs par secteur
+
+| Secteur | Nb de lycées | Taux de mention moyen (%) | IPS moyen | Valeur ajoutée moyenne |
+|---|---:|---:|---:|---:|
+| Privé sous contrat | 63 | 72.5 | 125.6 | -1.7 |
+| Public | 69 | 61.1 | 115.4 | -4.1 |
+
+**Corrélation entre l'IPS et le taux de mention : 0.68**
+
+### IPS moyen par tranche d'IPS et par secteur
+
+| Tranche d'IPS | Privé sous contrat | Public |
+|---|---:|---:|
+| Moins de 110 | 107.8 | 104.9 |
+| 110 à 125 | 118.6 | 116.4 |
+| 125 à 140 | 131.7 | 131.7 |
+| Plus de 140 | 145.9 | 147.3 |
