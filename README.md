@@ -68,4 +68,4 @@ uv run python main.py
 | plus de 140     |                 81.5 |     85   |
 
 ### Restitution 
-Au bac 2025, dans les 132 lycées généraux et technologiques du pays de la loire, le taux de mentions moyen est de 66.5%, plus precisemment 72.5 dans les lycées privés sous contrat et 61.1 % dans les lycées publics ; à IPS comparable (110 à 140), l'écart entre les deux secteurs est de moins de 5 points ; la valeur ajoutée moyenne est négative dans les deux secteurs (-4.2 et -5.5 points).
+Au bac 2025, dans les 132 lycées généraux et technologiques du pays de la loire, le taux de mentions moyen est de 66.5%, plus precisemment 72.5 dans les lycées privés sous contrat et 61.1 % dans les lycées publics ; à IPS comparable, cet écart se réduit sans disparaître : le privé reste devant de 8,8 points dans la tranche 110 à 125 et de 5,1 points dans la tranche 125 à 140. Aux extrémités, le public passe légèrement devant, mais ces tranches comptent trop peu de lycées pour conclure. La valeur ajoutée moyenne est négative dans les deux secteurs, mais tout de même plus dans le public.
