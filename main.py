@@ -184,8 +184,8 @@ moy_secteur = (
     .unstack()
 )
 
-# Nombre de lycées par tranche et par secteur
-effectifs = merge.groupby(["tranche d'IPS", "secteur"], observed=False).size().unstack()
+# # Nombre de lycées par tranche et par secteur
+# effectifs = merge.groupby(["tranche d'IPS", "secteur"], observed=False).size().unstack()
 
 print(
     f"Ce joint le tableau correspondant au mention moyenne par tranche d'ips {moy_secteur}"
