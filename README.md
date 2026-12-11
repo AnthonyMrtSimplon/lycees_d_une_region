@@ -60,9 +60,12 @@ uv run python main.py
 
 ### IPS moyen par tranche d'IPS et par secteur
 
-| Tranche d'IPS | Privé sous contrat | Public |
-|---|---:|---:|
-| Moins de 110 | 107.8 | 104.9 |
-| 110 à 125 | 118.6 | 116.4 |
-| 125 à 140 | 131.7 | 131.7 |
-| Plus de 140 | 145.9 | 147.3 |
+| tranche d'IPS   |   privé sous contrat |   public |
+|:----------------|---------------------:|---------:|
+| moins de 110    |                 52.7 |     54.2 |
+| 110 à 125       |                 71.1 |     62.3 |
+| 125 à 140       |                 74.5 |     69.4 |
+| plus de 140     |                 81.5 |     85   |
+
+### Restitution 
+Au bac 2025, dans les 132 lycées généraux et technologiques du pays de la loire, le taux de mentions moyen est de 66.5%, plus precisemment 72.5 dans les lycées privés sous contrat et 61.1 % dans les lycées publics ; à IPS comparable (110 à 140), l'écart entre les deux secteurs est de moins de 5 points ; la valeur ajoutée moyenne est négative dans les deux secteurs (-4.2 et -5.5 points).

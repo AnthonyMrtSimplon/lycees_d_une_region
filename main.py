@@ -120,6 +120,8 @@ tableau = (
     .join(val_ajoutée_moy)
 )
 print(f"Ci joint, des indicateurs des lycees par secteur : \n {tableau}")
+tx_mention_moy_tot = merge["taux_men_total"].mean().round(1)
+print(f"Le tx de mention moyen en 2025 dans le PDL est : {tx_mention_moy_tot}")
 
 corr_ips_tx_ment = (100 * (merge["ips_voie_gt"].corr(merge["taux_men_total"]))).round(1)
 print(f"L'IPS et le taux de mention au bac à une correlation de : {corr_ips_tx_ment} %")
@@ -156,12 +158,12 @@ plt.scatter(
     label="Lycées prive",
 )
 
-plt.xlabel("Taux de mention moyen")
+plt.xlabel("taux de mentions moyen, en %")
 plt.ylabel("IPS moyen")
 plt.title("Taux de mention selon l'IPS, par secteur")
 plt.legend()
-plt.savefig("figures/creation.png")
-plt.show()
+plt.savefig("figures/nuage-ips-mentions.png")
+plt.close()
 
 
 # # 2. Taux de mentions moyen par tranche d'IPS et par secteur // correction Selim
@@ -177,16 +179,83 @@ merge["tranche d'IPS"] = pd.cut(
 )
 # Le observed = flase nous permet d'afficher un colonne même si la valeur est egale à 0.
 moy_secteur = (
-    merge.groupby(["tranche d'IPS", "secteur"], observed=False)["ips_voie_gt"]
+    merge.groupby(["tranche d'IPS", "secteur"], observed=False)["taux_men_total"]
     .mean()
     .unstack()
 )
-print(moy_secteur)
-couleurs = {"public": "tab:blue", "privé sous contrat": "tab:orange"}
-# couleurs = ["#7613b8", "#4badee"]
-moy_secteur.plot(kind="bar", color=[couleurs[i] for i in moy_secteur.columns])
-plt.ylabel("Moyenne d'IPS")
-plt.xticks(rotation=0)
+
+# Nombre de lycées par tranche et par secteur
+effectifs = merge.groupby(["tranche d'IPS", "secteur"], observed=False).size().unstack()
+
+print(
+    f"Ce joint le tableau correspondant au mention moyenne par tranche d'ips {moy_secteur}"
+)
+
+couleurs = {"public": "#7613b8ff", "privé sous contrat": "#4badee"}
+
+graph = moy_secteur.plot(kind="bar", color=[couleurs[i] for i in moy_secteur.columns])
+# plt.ylabel("taux de mentions moyen, en %")
+# plt.xticks(rotation=0)
+# plt.title("Taux de mentions moyen par tranche d'IPS")
+# plt.savefig("figures/tranches-ips.png")
+
+
+############################################################
+# Ajouter les effectifs dans le graphique (public)
+############################################################
+
+FONTSIZE_EFFECTIFS = 8
+ECART_RECTANGLE_EFFECTIF = 2
+COLOR_EFFECTIFS = "black"
+DECALAGE_EFFECTIFS_PRIVES = 0.25
+
+
+ips_moyens_publics = moy_secteur["public"].tolist()
+effectifs_public = (
+    merge.groupby(["tranche d'IPS", "secteur"], observed=False)
+    .size()
+    .unstack()["public"]
+    .tolist()
+)
+
+compteur = 0
+for ips_moyen, effectif in zip(ips_moyens_publics, effectifs_public):
+    plt.annotate(
+        f"n={effectif}",
+        (compteur, ips_moyen + ECART_RECTANGLE_EFFECTIF),
+        fontsize=FONTSIZE_EFFECTIFS,
+        color=COLOR_EFFECTIFS,
+    )
+    compteur += 1
+
+############################################################
+# Ajouter les effectifs dans le graphique (prive)
+############################################################
+ips_moyens_prives = moy_secteur["privé sous contrat"].tolist()
+effectifs_prives = (
+    merge.groupby(["tranche d'IPS", "secteur"], observed=False)
+    .size()
+    .unstack()["privé sous contrat"]
+    .tolist()
+)
+
+compteur = 0
+for ips_moyen, effectif in zip(ips_moyens_prives, effectifs_prives):
+    plt.annotate(
+        f"n={effectif}",
+        (compteur - DECALAGE_EFFECTIFS_PRIVES, ips_moyen + ECART_RECTANGLE_EFFECTIF),
+        fontsize=FONTSIZE_EFFECTIFS,
+        color=COLOR_EFFECTIFS,
+    )
+    compteur += 1
+
+graph.set_ylim(0, 100)
+plt.xlabel("Tranche d'IPS")
+plt.ylabel("Taux de mentions moyen, en %")
 plt.title("Taux de mentions moyen par tranche d'IPS")
+plt.xticks(rotation=0)
 plt.savefig("figures/tranches-ips.png")
-plt.show()
+plt.close()
+# plt.show()
+
+print(moy_secteur.round(1).fillna("Néant").to_markdown())
